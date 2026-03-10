@@ -18,3 +18,7 @@ def test_card_has_suit():
 def test_card_wrong_suit():
     with pytest.raises(ValueError):
         Card(suit="InvalidSuit")
+
+def test_card_has_rank():
+    card = Card(suit="Diamonds", rank="J")
+    assert card.rank == "J"

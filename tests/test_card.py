@@ -3,7 +3,7 @@ from app.card import Card
 import pytest
 
 def test_card_exists():
-    card = Card(suit="Diamonds")
+    card = Card(suit="Diamonds", rank="6")
     assert card
 
 # suits:
@@ -12,12 +12,12 @@ def test_card_exists():
 # Clubs - крести
 # Spades - пики
 def test_card_has_suit():
-    card = Card(suit="Hearts")
+    card = Card(suit="Hearts", rank="7")
     assert card.suit == "Hearts"
 
 def test_card_wrong_suit():
     with pytest.raises(ValueError):
-        Card(suit="InvalidSuit")
+        Card(suit="InvalidSuit", rank="8")
 
 def test_card_has_rank():
     card = Card(suit="Diamonds", rank="J")

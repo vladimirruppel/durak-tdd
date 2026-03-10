@@ -1,4 +1,6 @@
+# J - Валет, Q - Дама, K - Король, A - Туз
 VALID_RANKS = {"6", "7", "8", "9", "10", "J", "Q", "K", "A"}
+# Hearts - черви, Diamonds - буби, Clubs - крести, Spades - пики
 VALID_SUITS = {"Hearts", "Diamonds", "Clubs", "Spades"}
 
 class Card:

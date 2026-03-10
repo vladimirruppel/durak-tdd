@@ -14,3 +14,7 @@ def test_card_exists():
 def test_card_has_suit():
     card = Card(suit="Hearts")
     assert card.suit == "Hearts"
+
+def test_card_wrong_suit():
+    with pytest.raises(ValueError):
+        Card(suit="InvalidSuit")

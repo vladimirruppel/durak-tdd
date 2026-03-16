@@ -17,3 +17,9 @@ def test_deck_shuffle():
     deck.shuffle()
     shuffled_order = [str(c) for c in deck.cards]
     assert original_order != shuffled_order
+
+def test_deck_deal():
+    deck = Deck()
+    dealt = deck.deal(6)
+    assert len(dealt) == 6
+    assert len(deck.cards) == 30

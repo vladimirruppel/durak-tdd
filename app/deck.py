@@ -7,3 +7,4 @@ SUITS = ["Hearts", "Diamonds", "Clubs", "Spades"]
 class Deck:
     def __init__(self):
         self.cards = [Card(rank, suit) for suit in SUITS for rank in RANKS]
+        self.trump_suit = self.cards[-1].suit

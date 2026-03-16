@@ -23,3 +23,9 @@ def test_player_play_card():
     played = player.play_card(card)
     assert played == card
     assert card not in player.hand
+
+def test_player_play_invalid_card():
+    player = Player("Alice")
+    card = Card("7", "Hearts")
+    with pytest.raises(ValueError):
+        player.play_card(card)

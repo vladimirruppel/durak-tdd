@@ -30,3 +30,9 @@ def test_card_rank_order():
     ace = Card("A", "Hearts")
     six = Card("6", "Hearts")
     assert ace.rank_index > six.rank_index
+
+def test_card_gt():
+    assert Card("8", "Hearts") > Card("7", "Hearts")
+
+def test_card_eq():
+    assert Card("8", "Hearts") == Card("8", "Diamonds")

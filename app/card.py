@@ -20,3 +20,12 @@ class Card:
     @property
     def rank_index(self):
         return RANK_ORDER.index(self.rank)
+
+    def __gt__(self, other):
+        return self.rank_index > other.rank_index
+
+    def __lt__(self, other):
+        return self.rank_index < other.rank_index
+
+    def __eq__(self, other):
+        return self.rank == other.rank

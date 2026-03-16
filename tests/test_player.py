@@ -15,3 +15,11 @@ def test_player_receive_cards():
     cards = [Card("7", "Hearts"), Card("8", "Spades")]
     player.receive_cards(cards)
     assert len(player.hand) == 2
+
+def test_player_play_card():
+    player = Player("Alice")
+    card = Card("7", "Hearts")
+    player.receive_cards([card])
+    played = player.play_card(card)
+    assert played == card
+    assert card not in player.hand

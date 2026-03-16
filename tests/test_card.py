@@ -21,3 +21,7 @@ def test_card_has_rank():
 def test_card_wrong_rank():
     with pytest.raises(ValueError):
         Card(suit="Diamonds", rank="1")
+
+def test_card_str():
+    assert str(Card("7", "Hearts")) == "7♥"
+    assert str(Card("A", "Spades")) == "A♠"

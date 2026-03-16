@@ -36,3 +36,12 @@ def test_card_gt():
 
 def test_card_eq():
     assert Card("8", "Hearts") == Card("8", "Diamonds")
+
+def test_card_beats_same_suit():
+    assert Card("8", "Spades").beats(Card("7", "Spades"), "Hearts")
+
+def test_card_trump_beats_non_trump():
+    assert Card("6", "Hearts").beats(Card("A", "Spades"), "Hearts")
+
+def test_card_non_trump_not_beats_trump():
+    assert not Card("A", "Spades").beats(Card("6", "Hearts"), "Hearts")

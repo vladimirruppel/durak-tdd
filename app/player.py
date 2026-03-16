@@ -5,3 +5,7 @@ class Player:
 
     def receive_cards(self, cards: list):
         self.hand.extend(cards)
+
+    def play_card(self, card):
+        self.hand.remove(card)
+        return card

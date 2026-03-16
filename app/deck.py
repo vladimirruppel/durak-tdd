@@ -12,3 +12,8 @@ class Deck:
     def shuffle(self):
         random.shuffle(self.cards)
         self.trump_suit = self.cards[-1].suit
+
+    def deal(self, n: int) -> list:
+        dealt = self.cards[:n]
+        self.cards = self.cards[n:]
+        return dealt

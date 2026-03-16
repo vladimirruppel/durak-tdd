@@ -5,6 +5,8 @@ VALID_SUITS = {"Hearts", "Diamonds", "Clubs", "Spades"}
 
 SUIT_SYMBOLS = {"Hearts": "♥", "Diamonds": "♦", "Clubs": "♣", "Spades": "♠"}
 
+RANK_ORDER = ["6", "7", "8", "9", "10", "J", "Q", "K", "A"]
+
 class Card:
     def __init__(self, rank, suit):
         if rank not in VALID_RANKS or suit not in VALID_SUITS:
@@ -14,3 +16,7 @@ class Card:
 
     def __str__(self):
         return f"{self.rank}{SUIT_SYMBOLS[self.suit]}"
+
+    @property
+    def rank_index(self):
+        return RANK_ORDER.index(self.rank)

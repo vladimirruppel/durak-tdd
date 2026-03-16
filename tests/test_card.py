@@ -25,3 +25,8 @@ def test_card_wrong_rank():
 def test_card_str():
     assert str(Card("7", "Hearts")) == "7♥"
     assert str(Card("A", "Spades")) == "A♠"
+
+def test_card_rank_order():
+    ace = Card("A", "Hearts")
+    six = Card("6", "Hearts")
+    assert ace.rank_index > six.rank_index

@@ -17,3 +17,13 @@ class Deck:
         dealt = self.cards[:n]
         self.cards = self.cards[n:]
         return dealt
+
+    def draw(self):
+        if not self.cards:
+            return None
+        card = self.cards[0]
+        self.cards = self.cards[1:]
+        return card
+
+    def __len__(self):
+        return len(self.cards)

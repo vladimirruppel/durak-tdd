@@ -10,3 +10,10 @@ def test_deck_has_36_cards():
 def test_deck_trump_suit():
     deck = Deck()
     assert deck.trump_suit == deck.cards[-1].suit
+
+def test_deck_shuffle():
+    deck = Deck()
+    original_order = [str(c) for c in deck.cards]
+    deck.shuffle()
+    shuffled_order = [str(c) for c in deck.cards]
+    assert original_order != shuffled_order

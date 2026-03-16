@@ -29,3 +29,10 @@ class Card:
 
     def __eq__(self, other):
         return self.rank == other.rank
+
+    def beats(self, other: "Card", trump_suit: str) -> bool:
+        if self.suit == other.suit:
+            return self.rank_index > other.rank_index
+        if self.suit == trump_suit:
+            return True
+        return False

@@ -46,6 +46,33 @@ class Game:
         table_ranks |= {pair[1].rank for pair in self.table if pair[1] is not None}
         return card.rank in table_ranks
 
+    def refill_hands(self):
+        for idx in [self.attacker_index, self.defender_index]:
+            player = self.players[idx]
+            while len(player.hand) < 6 and len(self.deck) > 0:
+                card = self.deck.draw()
+                if card:
+                    player.hand.append(card)
+
+    def defender_takes(self):
+        cards = [c for pair in self.table for c in pair if c is not None]
+        self.defender.receive_cards(cards)
+        self.table = []
+        self.refill_hands()
+
+    def round_complete(self):
+        self.table = []
+        self.attacker_index, self.defender_index = self.defender_index, self.attacker_index
+        self.refill_hands()
+
+    def check_winner(self):
+        if len(self.deck) > 0:
+            return None
+        for player in self.players:
+            if len(player.hand) == 0:
+                return player
+        return None
+
     def all_beaten(self) -> bool:
         return all(dfn is not None for _, dfn in self.table)
 

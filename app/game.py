@@ -8,3 +8,5 @@ class Game:
         self.deck = Deck()
         self.deck.shuffle()
         self.trump_suit = self.deck.trump_suit
+        self.players[0].receive_cards(self.deck.deal(6))
+        self.players[1].receive_cards(self.deck.deal(6))

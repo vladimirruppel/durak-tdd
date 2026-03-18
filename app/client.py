@@ -1,5 +1,6 @@
 import json
 import socket
+from app.protocol import code_to_card
 
 
 class GameClient:
@@ -30,22 +31,31 @@ class GameClient:
             self._sock.close()
             self._sock = None
 
+    def _fmt(self, code: str) -> str:
+        try:
+            return str(code_to_card(code))
+        except Exception:
+            return code
+
     def display_state(self, state_dict: dict):
-        print(f"\n=== Козырь: {state_dict.get('trump')} | Колода: {state_dict.get('deck_count')} | Соперник: {state_dict.get('opponent_count')} карт ===")
+        trump = state_dict.get('trump', '')
+        trump_symbols = {"Hearts": "♥", "Diamonds": "♦", "Clubs": "♣", "Spades": "♠"}
+        trump_display = f"{trump}{trump_symbols.get(trump, '')}"
+        print(f"\n=== Козырь: {trump_display} | Колода: {state_dict.get('deck_count')} | Соперник: {state_dict.get('opponent_count')} карт ===")
         table = state_dict.get("table", [])
         if table:
             print("Стол:")
             for pair in table:
-                atk = pair.get("attack", "?")
+                atk = self._fmt(pair.get("attack", "?"))
                 dfn = pair.get("defense")
                 if dfn:
-                    print(f"  {atk} -> {dfn}")
+                    print(f"  {atk} ← {self._fmt(dfn)}")
                 else:
-                    print(f"  {atk} -> [не покрыта]")
+                    print(f"  {atk} ← [не покрыта]")
         else:
             print("Стол пуст")
         hand = state_dict.get("hand", [])
-        print(f"Ваша рука: {' '.join(hand)}")
+        print(f"Ваша рука: {' '.join(self._fmt(c) for c in hand)}")
         phase = state_dict.get("phase", "wait")
         msg = state_dict.get("message", "")
         if msg:

@@ -46,6 +46,16 @@ class Game:
         table_ranks |= {pair[1].rank for pair in self.table if pair[1] is not None}
         return card.rank in table_ranks
 
+    def defend(self, attack_card, defense_card) -> bool:
+        if not defense_card.beats(attack_card, self.trump_suit):
+            return False
+        self.defender.play_card(defense_card)
+        for i, (atk, dfn) in enumerate(self.table):
+            if atk == attack_card and dfn is None:
+                self.table[i] = (atk, defense_card)
+                break
+        return True
+
     def add_attack(self, card) -> bool:
         if not self.can_add_attack(card):
             return False

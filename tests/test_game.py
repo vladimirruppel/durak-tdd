@@ -21,6 +21,14 @@ def test_game_initial_deal():
     assert len(p2.hand) == 6
     assert len(game.deck) == 24
 
+def test_game_all_beaten():
+    p1, p2 = Player("Alice"), Player("Bob")
+    game = Game(p1, p2)
+    game.table = [(CardClass("7", "Spades"), CardClass("8", "Spades"))]
+    assert game.all_beaten() is True
+    game.table = [(CardClass("7", "Spades"), None)]
+    assert game.all_beaten() is False
+
 def test_game_defend_valid():
     p1, p2 = Player("Alice"), Player("Bob")
     game = Game(p1, p2)

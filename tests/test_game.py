@@ -21,6 +21,19 @@ def test_game_initial_deal():
     assert len(p2.hand) == 6
     assert len(game.deck) == 24
 
+def test_game_defender_takes():
+    p1, p2 = Player("Alice"), Player("Bob")
+    game = Game(p1, p2)
+    c1, c2 = CardClass("7", "Spades"), CardClass("8", "Spades")
+    game.table = [(c1, None), (c2, None)]
+    defender = game.defender
+    initial_hand_size = len(defender.hand)
+    old_attacker = game.attacker_index
+    game.defender_takes()
+    assert len(game.table) == 0
+    assert len(defender.hand) >= initial_hand_size + 2
+    assert game.attacker_index == old_attacker
+
 def test_game_all_beaten():
     p1, p2 = Player("Alice"), Player("Bob")
     game = Game(p1, p2)

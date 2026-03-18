@@ -11,6 +11,7 @@ class GameServer:
         self.port = port
         self.running = False
         self.connections = []
+        self._bufs = []
         self.game = None
         self._server_sock = None
 
@@ -30,20 +31,26 @@ class GameServer:
         for _ in range(2):
             conn, _ = self._server_sock.accept()
             self.connections.append(conn)
+            self._bufs.append(b"")
 
     def send_to(self, player_index: int, message: str):
         msg = message if message.endswith("\n") else message + "\n"
         self.connections[player_index].sendall(msg.encode())
 
     def recv_from(self, player_index: int) -> str:
-        data = b""
         conn = self.connections[player_index]
-        while b"\n" not in data:
+        while b"\n" not in self._bufs[player_index]:
             chunk = conn.recv(1024)
             if not chunk:
                 break
-            data += chunk
-        return data.decode().strip()
+            self._bufs[player_index] += chunk
+        buf = self._bufs[player_index]
+        idx = buf.find(b"\n")
+        if idx == -1:
+            line, self._bufs[player_index] = buf, b""
+        else:
+            line, self._bufs[player_index] = buf[:idx], buf[idx + 1:]
+        return line.decode().strip()
 
     def broadcast_state(self, message=""):
         g = self.game
@@ -124,52 +131,63 @@ class GameServer:
         p2 = Player("Player 2")
         self.game = Game(p1, p2)
         self.broadcast_state()
+        winner = None
         while True:
             winner = self.game.check_winner()
             if winner:
                 break
             attacker_idx = self.game.attacker_index
-            passed = False
-            while not passed:
-                raw = self.recv_from(attacker_idx)
-                result = self.handle_move(attacker_idx, raw)
-                if result:
-                    self.broadcast_state()
-                    winner = self.game.check_winner()
-                    if winner:
-                        break
-                    try:
-                        d = decode_message(raw)
-                        if d.get("type") == "pass":
-                            passed = True
-                    except Exception:
-                        pass
-                    if self.game.all_beaten():
-                        passed = True
-                else:
-                    self.broadcast_state()
-            if winner:
-                break
             defender_idx = self.game.defender_index
-            done = False
-            while not done:
-                raw = self.recv_from(defender_idx)
-                result = self.handle_move(defender_idx, raw)
-                if result:
+
+            # attacker plays one card to open the round
+            while True:
+                raw = self.recv_from(attacker_idx)
+                if self.handle_move(attacker_idx, raw):
                     self.broadcast_state()
-                    winner = self.game.check_winner()
-                    if winner:
+                    break
+                self.broadcast_state()
+
+            round_over = False
+            while not round_over:
+                winner = self.game.check_winner()
+                if winner:
+                    round_over = True
+                    break
+
+                # defender beats the unbeaten card or takes all
+                while True:
+                    raw = self.recv_from(defender_idx)
+                    ok = self.handle_move(defender_idx, raw)
+                    self.broadcast_state()
+                    if ok:
+                        try:
+                            if decode_message(raw).get("type") == "take":
+                                round_over = True
+                        except Exception:
+                            pass
                         break
-                    try:
-                        d = decode_message(raw)
-                        if d.get("type") == "take":
-                            done = True
-                    except Exception:
-                        pass
-                    if self.game.all_beaten():
-                        done = True
-                else:
+
+                if round_over:
+                    break
+
+                winner = self.game.check_winner()
+                if winner:
+                    round_over = True
+                    break
+
+                # attacker adds more cards or passes
+                while True:
+                    raw = self.recv_from(attacker_idx)
+                    ok = self.handle_move(attacker_idx, raw)
                     self.broadcast_state()
+                    if ok:
+                        try:
+                            if decode_message(raw).get("type") == "pass":
+                                round_over = True
+                        except Exception:
+                            pass
+                        break
+
             if winner:
                 break
         if winner:

@@ -8,6 +8,7 @@ class GameClient:
         self.host = host
         self.port = port
         self._sock = None
+        self._buf = b""
 
     def connect(self):
         self._sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -18,13 +19,17 @@ class GameClient:
         self._sock.sendall(msg.encode())
 
     def recv(self) -> str:
-        data = b""
-        while b"\n" not in data:
+        while b"\n" not in self._buf:
             chunk = self._sock.recv(1024)
             if not chunk:
                 break
-            data += chunk
-        return data.decode().strip()
+            self._buf += chunk
+        idx = self._buf.find(b"\n")
+        if idx == -1:
+            line, self._buf = self._buf, b""
+        else:
+            line, self._buf = self._buf[:idx], self._buf[idx + 1:]
+        return line.decode().strip()
 
     def disconnect(self):
         if self._sock:

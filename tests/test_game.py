@@ -21,6 +21,29 @@ def test_game_initial_deal():
     assert len(p2.hand) == 6
     assert len(game.deck) == 24
 
+def test_game_defend_valid():
+    p1, p2 = Player("Alice"), Player("Bob")
+    game = Game(p1, p2)
+    attack_card = CardClass("7", "Spades")
+    defend_card = CardClass("8", "Spades")
+    game.table = [(attack_card, None)]
+    game.players[game.defender_index].hand = [defend_card]
+    result = game.defend(attack_card, defend_card)
+    assert result is True
+    assert defend_card not in game.defender.hand
+    assert game.table[0][1] == defend_card
+
+def test_game_defend_invalid():
+    p1, p2 = Player("Alice"), Player("Bob")
+    game = Game(p1, p2)
+    attack_card = CardClass("8", "Spades")
+    defend_card = CardClass("7", "Spades")
+    game.table = [(attack_card, None)]
+    game.players[game.defender_index].hand = [defend_card]
+    result = game.defend(attack_card, defend_card)
+    assert result is False
+    assert defend_card in game.defender.hand
+
 def test_game_add_attack_valid():
     p1, p2 = Player("Alice"), Player("Bob")
     game = Game(p1, p2)

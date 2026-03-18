@@ -46,6 +46,9 @@ class Game:
         table_ranks |= {pair[1].rank for pair in self.table if pair[1] is not None}
         return card.rank in table_ranks
 
+    def all_beaten(self) -> bool:
+        return all(dfn is not None for _, dfn in self.table)
+
     def defend(self, attack_card, defense_card) -> bool:
         if not defense_card.beats(attack_card, self.trump_suit):
             return False

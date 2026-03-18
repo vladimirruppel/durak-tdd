@@ -38,3 +38,17 @@ class Game:
         self.attacker.play_card(card)
         self.table.append((card, None))
         return True
+
+    def can_add_attack(self, card) -> bool:
+        if not self.table:
+            return False
+        table_ranks = {pair[0].rank for pair in self.table}
+        table_ranks |= {pair[1].rank for pair in self.table if pair[1] is not None}
+        return card.rank in table_ranks
+
+    def add_attack(self, card) -> bool:
+        if not self.can_add_attack(card):
+            return False
+        self.attacker.play_card(card)
+        self.table.append((card, None))
+        return True

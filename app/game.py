@@ -7,3 +7,4 @@ class Game:
         self.players = [player1, player2]
         self.deck = Deck()
         self.deck.shuffle()
+        self.trump_suit = self.deck.trump_suit

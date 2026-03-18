@@ -8,3 +8,8 @@ def test_game_exists():
     p2 = Player("Bob")
     game = Game(p1, p2)
     assert game
+
+def test_game_trump_suit():
+    p1, p2 = Player("Alice"), Player("Bob")
+    game = Game(p1, p2)
+    assert game.trump_suit == game.deck.trump_suit

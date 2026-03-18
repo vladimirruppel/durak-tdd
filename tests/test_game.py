@@ -21,6 +21,36 @@ def test_game_initial_deal():
     assert len(p2.hand) == 6
     assert len(game.deck) == 24
 
+def test_game_add_attack_valid():
+    p1, p2 = Player("Alice"), Player("Bob")
+    game = Game(p1, p2)
+    first_card = game.attacker.hand[0]
+    game.attack(first_card)
+    same_rank = None
+    for p in game.players:
+        for c in p.hand:
+            if c.rank == first_card.rank:
+                same_rank = c
+                break
+        if same_rank:
+            break
+    if same_rank:
+        result = game.add_attack(same_rank)
+        assert result is True
+
+def test_game_add_attack_invalid_rank():
+    p1, p2 = Player("Alice"), Player("Bob")
+    game = Game(p1, p2)
+    first_card = game.attacker.hand[0]
+    game.attack(first_card)
+    different = None
+    for c in game.attacker.hand:
+        if c.rank != first_card.rank:
+            different = c
+            break
+    if different:
+        assert game.add_attack(different) is False
+
 def test_game_attack():
     p1, p2 = Player("Alice"), Player("Bob")
     game = Game(p1, p2)

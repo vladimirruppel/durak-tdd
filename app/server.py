@@ -52,18 +52,21 @@ class GameServer:
             line, self._bufs[player_index] = buf[:idx], buf[idx + 1:]
         return line.decode().strip()
 
-    def broadcast_state(self, message=""):
+    def broadcast_state(self, whose_turn="attacker", message=""):
         g = self.game
         attacker_idx = g.attacker_index
         for i in range(2):
             is_attacker = (i == attacker_idx)
-            if is_attacker:
+            if whose_turn == "attacker" and is_attacker:
                 phase = "attack"
                 your_turn = True
-            else:
+            elif whose_turn == "defender" and not is_attacker:
                 unbeaten = any(d is None for _, d in g.table)
                 phase = "defend" if unbeaten else "wait"
                 your_turn = unbeaten
+            else:
+                phase = "wait"
+                your_turn = False
             opponent_idx = 1 - i
             state = encode_state(
                 hand=g.players[i].hand,
@@ -143,9 +146,9 @@ class GameServer:
             while True:
                 raw = self.recv_from(attacker_idx)
                 if self.handle_move(attacker_idx, raw):
-                    self.broadcast_state()
+                    self.broadcast_state(whose_turn="defender")
                     break
-                self.broadcast_state()
+                self.broadcast_state(whose_turn="attacker")
 
             round_over = False
             while not round_over:
@@ -158,14 +161,15 @@ class GameServer:
                 while True:
                     raw = self.recv_from(defender_idx)
                     ok = self.handle_move(defender_idx, raw)
-                    self.broadcast_state()
                     if ok:
                         try:
                             if decode_message(raw).get("type") == "take":
                                 round_over = True
                         except Exception:
                             pass
+                        self.broadcast_state(whose_turn="attacker" if round_over else "attacker")
                         break
+                    self.broadcast_state(whose_turn="defender")
 
                 if round_over:
                     break
@@ -179,14 +183,15 @@ class GameServer:
                 while True:
                     raw = self.recv_from(attacker_idx)
                     ok = self.handle_move(attacker_idx, raw)
-                    self.broadcast_state()
                     if ok:
                         try:
                             if decode_message(raw).get("type") == "pass":
                                 round_over = True
                         except Exception:
                             pass
+                        self.broadcast_state(whose_turn="attacker" if round_over else "defender")
                         break
+                    self.broadcast_state(whose_turn="attacker")
 
             if winner:
                 break

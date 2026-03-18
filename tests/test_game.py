@@ -21,6 +21,16 @@ def test_game_initial_deal():
     assert len(p2.hand) == 6
     assert len(game.deck) == 24
 
+def test_game_attack():
+    p1, p2 = Player("Alice"), Player("Bob")
+    game = Game(p1, p2)
+    attacker = game.attacker
+    card = attacker.hand[0]
+    game.attack(card)
+    assert card not in attacker.hand
+    assert len(game.table) == 1
+    assert game.table[0][0] == card
+
 def test_game_first_attacker_has_lowest_trump():
     p1, p2 = Player("Alice"), Player("Bob")
     game = Game(p1, p2)

@@ -33,3 +33,8 @@ class Game:
     @property
     def defender(self):
         return self.players[self.defender_index]
+
+    def attack(self, card) -> bool:
+        self.attacker.play_card(card)
+        self.table.append((card, None))
+        return True

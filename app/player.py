@@ -7,5 +7,7 @@ class Player:
         self.hand.extend(cards)
 
     def play_card(self, card):
+        if card not in self.hand:
+            raise ValueError("Card not in hand")
         self.hand.remove(card)
         return card

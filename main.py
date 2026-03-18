@@ -1,4 +1,5 @@
 import sys
+import threading
 from app.server import GameServer
 from app.client import GameClient
 
@@ -13,13 +14,23 @@ def main():
 
     if mode == "host":
         port = int(sys.argv[2])
-        server = GameServer("0.0.0.0", port)
+        server = GameServer("localhost", port)
         print(f"Запуск сервера на порту {port}...")
         server.start()
-        print("Ожидание двух игроков...")
-        server.accept_players()
-        print("Оба игрока подключились! Начинаем игру.")
-        server.game_loop()
+
+        def server_thread():
+            print("Ожидание второго игрока...")
+            server.accept_players()
+            print("Оба игрока подключились! Начинаем игру.")
+            server.game_loop()
+
+        t = threading.Thread(target=server_thread, daemon=True)
+        t.start()
+
+        client = GameClient("localhost", port)
+        client.connect()
+        client.game_loop()
+        client.disconnect()
     elif mode == "join":
         host = sys.argv[2]
         port = int(sys.argv[3])

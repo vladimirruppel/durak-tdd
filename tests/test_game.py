@@ -20,3 +20,13 @@ def test_game_initial_deal():
     assert len(p1.hand) == 6
     assert len(p2.hand) == 6
     assert len(game.deck) == 24
+
+def test_game_first_attacker_has_lowest_trump():
+    p1, p2 = Player("Alice"), Player("Bob")
+    game = Game(p1, p2)
+    attacker = game.players[game.attacker_index]
+    trump_cards = [c for c in attacker.hand if c.suit == game.trump_suit]
+    if trump_cards:
+        min_trump = min(trump_cards, key=lambda c: c.rank_index)
+        all_trumps = [c for p in game.players for c in p.hand if c.suit == game.trump_suit]
+        assert min_trump.rank_index == min(c.rank_index for c in all_trumps)

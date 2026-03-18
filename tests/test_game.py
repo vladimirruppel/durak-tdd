@@ -21,6 +21,35 @@ def test_game_initial_deal():
     assert len(p2.hand) == 6
     assert len(game.deck) == 24
 
+def test_game_round_complete():
+    p1, p2 = Player("Alice"), Player("Bob")
+    game = Game(p1, p2)
+    old_attacker = game.attacker_index
+    old_defender = game.defender_index
+    game.table = [(CardClass("7", "Spades"), CardClass("8", "Spades"))]
+    game.round_complete()
+    assert len(game.table) == 0
+    assert game.attacker_index == old_defender
+    assert game.defender_index == old_attacker
+
+def test_game_refill_hands():
+    p1, p2 = Player("Alice"), Player("Bob")
+    game = Game(p1, p2)
+    game.attacker.hand = game.attacker.hand[:2]
+    game.defender.hand = game.defender.hand[:2]
+    game.refill_hands()
+    assert len(game.attacker.hand) == 6
+    assert len(game.defender.hand) == 6
+
+def test_game_check_winner():
+    p1, p2 = Player("Alice"), Player("Bob")
+    game = Game(p1, p2)
+    assert game.check_winner() is None
+    game.deck.cards = []
+    game.attacker.hand = []
+    winner = game.check_winner()
+    assert winner == game.attacker
+
 def test_game_defender_takes():
     p1, p2 = Player("Alice"), Player("Bob")
     game = Game(p1, p2)
@@ -71,12 +100,9 @@ def test_game_add_attack_valid():
     first_card = game.attacker.hand[0]
     game.attack(first_card)
     same_rank = None
-    for p in game.players:
-        for c in p.hand:
-            if c.rank == first_card.rank:
-                same_rank = c
-                break
-        if same_rank:
+    for c in game.attacker.hand:
+        if c.rank == first_card.rank:
+            same_rank = c
             break
     if same_rank:
         result = game.add_attack(same_rank)
@@ -101,9 +127,9 @@ def test_game_attack():
     attacker = game.attacker
     card = attacker.hand[0]
     game.attack(card)
-    assert card not in attacker.hand
+    assert not any(c is card for c in attacker.hand)
     assert len(game.table) == 1
-    assert game.table[0][0] == card
+    assert game.table[0][0] is card
 
 def test_game_first_attacker_has_lowest_trump():
     p1, p2 = Player("Alice"), Player("Bob")
